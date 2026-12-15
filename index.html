@@ -89,7 +89,7 @@
     .shape-editor{position:relative;width:100%;background:rgba(255,255,255,.98);border:1px solid #ccd7e5;border-radius:10px;overflow:hidden}.shape-editor-toggle{width:100%;min-height:40px;border:0;background:#344968;color:#fff;padding:10px 12px;font-size:.8rem;font-weight:800;text-align:left;display:flex;align-items:center;justify-content:space-between}.shape-editor-toggle::after{content:'＋'}.shape-editor.open .shape-editor-toggle::after{content:'−'}.shape-editor-body{display:none;padding:10px}.shape-editor.open .shape-editor-body{display:block}.shape-help{margin:0 0 8px;color:#526178;font-size:.68rem;line-height:1.4}.shape-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.shape-tools button,.shape-actions button{min-height:32px;border:1px solid #cbd6e4;border-radius:7px;background:#fff;color:#263a56;font-size:.67rem;font-weight:750;padding:5px}.shape-tools button.active{background:#203a60;color:#fff;border-color:#203a60}.shape-color-row{display:grid;grid-template-columns:auto 44px 1fr;align-items:center;gap:7px;margin:8px 0}.shape-color-row label{font-size:.68rem;font-weight:750}.shape-color-row input[type=color]{width:44px;height:32px;padding:2px;border:1px solid #bdc9d8;border-radius:7px;background:#fff}.shape-color-row button{height:32px;border:1px solid #bdc9d8;border-radius:7px;background:#fff;font-size:.67rem;font-weight:750}.shape-angle-row{display:grid;grid-template-columns:auto 1fr 50px;align-items:center;gap:6px;margin:0 0 8px;padding:7px;border:1px solid #d7e0eb;border-radius:8px;background:#f8fafc}.shape-angle-row label{font-size:.68rem;font-weight:800;color:#33455e}.shape-angle-row input{width:100%;height:31px;border:1px solid #bdc9d8;border-radius:7px;padding:4px 6px;text-align:right;font-size:.7rem}.shape-angle-row button{height:31px;border:1px solid #1677d2;border-radius:7px;background:#1677d2;color:#fff;font-size:.67rem;font-weight:800}.shape-angle-row input:disabled,.shape-angle-row button:disabled{opacity:.42;cursor:not-allowed}.shape-rotate-line{stroke:#1677d2;stroke-width:2;pointer-events:none}.shape-rotate-handle{fill:#fff;stroke:#1677d2;stroke-width:3;cursor:grab;pointer-events:all}.shape-rotate-handle:active{cursor:grabbing}.shape-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.shape-status{margin-top:7px;padding:6px 7px;border-radius:7px;background:#eef3f9;color:#33455e;font-size:.64rem;line-height:1.35}.shape-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:545;pointer-events:none}.shape-overlay.editing{pointer-events:auto;touch-action:none}.shape-building{cursor:pointer;pointer-events:all}.shape-building.selected{filter:drop-shadow(0 0 3px #1677d2)}.shape-handle{fill:#fff;stroke:#1677d2;stroke-width:2;cursor:move;pointer-events:all}.shape-preview{fill:none;stroke:#1677d2;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}@media(max-width:720px){.shape-editor-toggle{min-height:36px;padding:8px 10px;font-size:.72rem}.shape-editor-body{padding:8px}}
   </style>
 <!-- 홈 화면 아이콘 -->
-<link rel="manifest" href="app.webmanifest?v=3">
+<link rel="manifest" href="app.webmanifest?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-title" content="구리시 공동주택 소방시설지도">
@@ -1534,5 +1534,61 @@
 }catch(e){}})();
 </script>
 <!-- ICON-NOTICE-END -->
+<!-- INSTALL-START (홈 화면 설치 안내 · QR 주소 ?install=1 · 새 버전 자동 확인) -->
+<script>
+(function(){try{
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  // 1) 서비스 워커 등록 (저장 없이 전달만)
+  if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  // 2) 설치 안내: QR(?install=1)로 들어오고, 아직 설치 화면이 아닐 때만
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=document.getElementById('installGo');if(b)b.textContent='홈 화면에 설치하기';});
+  var want=/[?&]install=1(&|$)/.test(location.search);
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
+  function show(){
+    if(document.getElementById('installSheet'))return;
+    var bg=document.createElement('div');bg.id='installSheet';
+    bg.style.cssText='position:fixed;inset:0;z-index:2147483100;background:rgba(6,16,28,.55);display:flex;align-items:flex-end;justify-content:center';
+    var box='background:#fff;color:#10243b;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.3);font-size:17px;line-height:1.6';
+    var head='<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><img src="icons/icon-192-v2.png" alt="" style="width:56px;height:56px;border-radius:14px"><div style="font-size:20px;font-weight:800;line-height:1.35">휴대폰에 설치하면<br>다음부터 바로 열립니다</div></div>';
+    var btn='min-height:56px;width:100%;border:0;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer';
+    var body;
+    if(ios){
+      body='<ol style="margin:0 0 16px;padding-left:24px"><li>화면 아래 <b>공유 버튼</b>(네모에 위 화살표)을 누릅니다.<br><span style="color:#5a6675;font-size:15px">안 보이면 오른쪽 아래 <b>⋯</b>를 먼저 누르세요.</span></li><li><b>「홈 화면에 추가」</b>를 누릅니다.</li><li>오른쪽 위 <b>「추가」</b>를 누릅니다.</li></ol>';
+    }else{
+      body='<p id="installHelp" style="margin:0 0 16px;color:#5a6675;font-size:15px">아래 노란 버튼을 누르고, 휴대폰이 물으면 <b>「설치」</b>를 누르세요.</p><button type="button" id="installGo" style="'+btn+';background:#d4a64a;color:#10243b;margin-bottom:10px">홈 화면에 설치하기</button>';
+    }
+    bg.innerHTML='<div style="'+box+'">'+head+body+'<button type="button" id="installLater" style="'+btn+';background:#e9eef5;color:#10243b">나중에 하기</button></div>';
+    document.body.appendChild(bg);
+    function close(){bg.remove();}
+    document.getElementById('installLater').onclick=close;
+    bg.addEventListener('click',function(e){if(e.target===bg)close();});
+    var go=document.getElementById('installGo');
+    if(go)go.onclick=function(){
+      if(deferred){deferred.prompt();deferred.userChoice.then(function(r){deferred=null;if(r&&r.outcome==='accepted')close();}).catch(function(){});return;}
+      var h=document.getElementById('installHelp');
+      if(h)h.innerHTML='<b style="color:#10243b">오른쪽 위 점 세 개(⋮)</b>를 누르고<br><b style="color:#10243b">「홈 화면에 추가」</b> 또는 <b style="color:#10243b">「앱 설치」</b>를 누르세요.<br><span style="font-size:14px">삼성 인터넷: 아래 ≡ → 현재 페이지 추가 → 홈 화면</span>';
+      go.style.display='none';
+    };
+  }
+  if(want&&!standalone&&(ios||android)){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,600);});else setTimeout(show,600);
+  }
+  window.addEventListener('appinstalled',function(){var s=document.getElementById('installSheet');if(s)s.remove();});
+  // 3) 설치한 앱(주소창 없음)에서 다시 화면에 나올 때 새 버전이 있으면 새로 고침
+  if(standalone){
+    var tag=null, hiddenAt=0;
+    function sig(){return fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){return r.headers.get('etag')||r.headers.get('last-modified');}).catch(function(){return null;});}
+    sig().then(function(t){tag=t;});
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
+      if(!tag||Date.now()-hiddenAt<30000)return;
+      var ep=document.getElementById('editPassword');if(ep&&ep.disabled)return; // 관리자 수정 중에는 새로 고치지 않음
+      sig().then(function(t){if(t&&t!==tag)location.reload();});
+    });
+  }
+}catch(e){}})();
+</script>
+<!-- INSTALL-END -->
 </body>
 </html>

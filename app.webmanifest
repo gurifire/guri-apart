@@ -3,7 +3,7 @@
   "short_name": "구리시 공동주택 소방시설지도",
   "start_url": "./?from=icon2",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#10243b",
   "theme_color": "#10243b",
   "icons": [
