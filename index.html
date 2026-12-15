@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- DARKMODE-FIX: 브라우저가 화면을 강제로 어둡게 바꾸지 않도록 (지도·마커 색 유지) -->
+<meta name="color-scheme" content="light only" id="colorSchemeMeta">
+<script>(function(){try{if(/SamsungBrowser/i.test(navigator.userAgent)){document.getElementById('colorSchemeMeta').setAttribute('content','light dark');var st=document.createElement('style');st.textContent=':where(input,select,textarea){background-color:#fff;color:#1b2733}';document.head.appendChild(st);}}catch(e){}})();</script>
   <meta name="theme-color" content="#152640" />
   <title>구리시 공동주택 소방시설 지도 - 초안</title>
   <link rel="preconnect" href="https://unpkg.com" />
