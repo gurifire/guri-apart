@@ -1537,7 +1537,7 @@
 }catch(e){}})();
 </script>
 <!-- ICON-NOTICE-END -->
-<!-- INSTALL-START (홈 화면 설치 안내 · QR 주소 ?install=1 · 새 버전 자동 확인) -->
+<!-- INSTALL-START (홈 화면 설치 안내 · QR 주소 ?install=1 또는 처음 접속 1회 · 새 버전 자동 확인) -->
 <script>
 (function(){try{
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -1546,7 +1546,9 @@
   // 2) 설치 안내: QR(?install=1)로 들어오고, 아직 설치 화면이 아닐 때만
   var deferred=null;
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=document.getElementById('installGo');if(b)b.textContent='홈 화면에 설치하기';});
-  var want=/[?&]install=1(&|$)/.test(location.search);
+  // QR(?install=1)이면 항상, 그 외(기존 QR·링크)에는 이 휴대폰에서 처음 한 번만 안내
+  var KEY='installSheetSeen', seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
+  var want=/[?&]install=1(&|$)/.test(location.search)||!seen;
   var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
   function show(){
     if(document.getElementById('installSheet'))return;
@@ -1563,7 +1565,7 @@
     }
     bg.innerHTML='<div style="'+box+'">'+head+body+'<button type="button" id="installLater" style="'+btn+';background:#e9eef5;color:#10243b">나중에 하기</button></div>';
     document.body.appendChild(bg);
-    function close(){bg.remove();}
+    function close(){bg.remove();try{localStorage.setItem(KEY,'1');}catch(e){}}
     document.getElementById('installLater').onclick=close;
     bg.addEventListener('click',function(e){if(e.target===bg)close();});
     var go=document.getElementById('installGo');
