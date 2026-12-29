@@ -4,6 +4,12 @@
   "start_url": "./?from=icon2",
   "scope": "./",
   "display": "standalone",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://gurifire.github.io/guri-apart/app.webmanifest"
+    }
+  ],
   "background_color": "#10243b",
   "theme_color": "#10243b",
   "icons": [
