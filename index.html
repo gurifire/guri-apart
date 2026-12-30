@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<script id="tablet-bar">/* 태블릿에 설치한 앱: 상태표시줄이 화면 위를 덮어 제목줄이 잘리므로 위를 항상 비운다 (위험물어봐 V4.32와 같은 방식). 휴대폰·PC·브라우저 화면은 그대로 */
+(function(){try{
+ var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ function f(){document.documentElement.toggleAttribute('data-bar',!ios&&navigator.maxTouchPoints>0&&!matchMedia('(display-mode: browser)').matches&&Math.max(Math.min(screen.width,screen.height),Math.min(innerWidth,innerHeight))>=600);}
+ f();addEventListener('resize',f);
+}catch(e){}})();
+</script>
+<style id="tablet-bar-css">html[data-bar] header{padding-top:calc(13px + max(28px,env(safe-area-inset-top,0px)))}</style>
 <!-- DARKMODE-FIX: 브라우저가 화면을 강제로 어둡게 바꾸지 않도록 (지도·마커 색 유지) -->
 <meta name="color-scheme" content="light only" id="colorSchemeMeta">
 <script>(function(){try{if(/SamsungBrowser/i.test(navigator.userAgent)){document.getElementById('colorSchemeMeta').setAttribute('content','light dark');var st=document.createElement('style');st.textContent=':where(input,select,textarea){background-color:#fff;color:#1b2733}';document.head.appendChild(st);}}catch(e){}})();</script>
