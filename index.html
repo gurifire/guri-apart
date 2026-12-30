@@ -1545,6 +1545,115 @@
 }catch(e){}})();
 </script>
 <!-- ICON-NOTICE-END -->
+<!-- APP-NOTICE-START (상단 알림 한 줄 · 변경 내역) -->
+<style id="app-notice-css">
+.app:has(>.appnotice-strip){grid-template-rows:auto auto 1fr}.app:has(>.appnotice-strip)>header{border-bottom-color:transparent;box-shadow:none}
+.appnotice-toast{position:fixed;left:16px;right:16px;bottom:20px;z-index:99999;max-width:420px;margin:0 auto;padding:13px 16px;border-radius:10px;background:#111820;border:1px solid #5a6573;color:#fff;font-size:15px;font-weight:600;line-height:1.5;text-align:center}@media print{.appnotice-toast{display:none}}
+</style>
+<script id="app-notice-js">
+/* 상단 알림 한 줄(업데이트·법령 개정)과 '변경 내역' 창.
+   앱을 고친 뒤 알릴 것이 있으면 NOTES 맨 위에 한 줄([날짜, 제목, 설명])을 더한다. 이용자가 느끼는 변화만 적는다.
+   보여 주는 규칙: 업데이트는 30일 동안 최대 5건. 닫으면 새 줄이 생길 때까지 다시 뜨지 않는다. */
+(()=>{'use strict';
+const NOTES=[
+ ["2026-12-31", "변경 내역 추가", "앱에서 달라진 점을 위쪽 알림과 ☰ 목록의 '변경 내역'에서 볼 수 있습니다."],
+ ["2026-12-30", "태블릿 화면 가림 수정", "태블릿에서 제목줄이 가려지던 문제를 고쳤습니다."],
+ ["2026-12-16", "지도 색 문제 수정", "어두운 화면 설정에서 지도와 표시 색이 바뀌던 문제를 고쳤습니다."],
+ ["2026-12-16", "홈 화면 설치", "휴대폰 홈 화면에 앱으로 설치할 수 있습니다."]
+];
+const C={"key":"guri-apart:notice","after":".app>header","align":".title-row","spot":"#apartmentDrawer .panel-head","how":"after","where":"☰ 목록의 '변경 내역'","look":"margin:0 0 10px;border:1px solid #cfd9e5;border-radius:10px;padding:0 12px;background:#fff;color:#103b67;font-size:15px"};
+const KEEP=30,MAX=5,LAWDAYS=90;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,MS=still?0:700;
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+const days=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5),plus=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const kd=d=>{const [y,m,n]=d.split('-').map(Number);return y+'. '+m+'. '+n+'.'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mem={};const load=()=>{try{return JSON.parse(localStorage.getItem(C.key))||{}}catch(e){return mem}},save=o=>{mem={...load(),...o};try{localStorage.setItem(C.key,JSON.stringify(mem))}catch(e){}};
+const id=x=>x[0]+' '+x[1];
+const recent=()=>{const a=NOTES.filter(x=>days(x[0])<=0&&days(x[0])>=-KEEP);return a.length?a.slice(0,MAX):NOTES.slice(0,1)};
+const fresh=()=>{const s=load().up,i=NOTES.findIndex(x=>id(x)===s);return (i<0?NOTES:NOTES.slice(0,i)).filter(x=>days(x[0])<=0&&days(x[0])>=-KEEP).slice(0,MAX)};
+let LAW=null;
+const kind=r=>r[2]?r[3]?'변경':'삭제':'신설',count=v=>['변경','신설','삭제'].map(k=>[k,v.rows.filter(r=>kind(r)===k).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ');
+const nowLaw=()=>(LAW||[]).filter(v=>days(v.day)>=-LAWDAYS),pastLaw=()=>(LAW||[]).filter(v=>days(v.day)<-LAWDAYS);
+const mark=v=>v.day+(days(v.day)>0?':예정':':시행'); // 예정일 때 본 개정도 시행되면 한 번 더 알린다
+const freshLaw=()=>{const s=load().law||[];return nowLaw().filter(v=>!s.includes(mark(v))).sort((a,b)=>Math.abs(days(a.day))-Math.abs(days(b.day)))};
+const state=d=>days(d)>0?days(d)+'일 남음':'시행 중';
+const CSS=`:host{display:block;position:relative;z-index:5;--bg:#103b67;--ink:#fff;--sub:#c3d3e6;--line:#2c5580;--ac:#ffd27a;--card:#103258;--btn:#d4a64a;--btnink:#10233c;color:var(--ink);font-size:15px;line-height:1.5;letter-spacing:0;word-break:keep-all}*{box-sizing:border-box}
+.s{display:grid;grid-template-rows:1fr;background:var(--bg);border-bottom:1px solid var(--line);--e:cubic-bezier(.22,.61,.36,1);transition:grid-template-rows .7s var(--e),border-color .7s var(--e)}.s>div{overflow:hidden;min-height:0;display:flex;padding:0 var(--r,4px) 0 var(--l,12px)}
+button,a.b{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:48px}
+.go{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0;text-align:left;white-space:nowrap;transition:opacity .55s var(--e),transform .7s var(--e)}
+i{flex:none;position:relative;width:7px;height:7px;border-radius:50%;background:var(--ac)}i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ac);opacity:0}.ping i::after{animation:p 1.4s var(--e) .55s 1}@keyframes p{from{opacity:.55}to{opacity:0;transform:scale(3.6)}}
+b{font-weight:700}em{font-style:normal;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}u{margin-left:auto;text-decoration:none;font-size:14px;font-weight:700;color:var(--ac)}.w{display:none}
+.x{flex:none;width:44px;padding:0;color:var(--sub);display:grid;place-items:center;transition:opacity .7s var(--e)}
+.hide .go{opacity:0;transform:translateY(6px)}.hide .x{opacity:0}.bye .go,.bye .x{opacity:0;transition-duration:.28s}.shut{grid-template-rows:0fr;border-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:-3px;border-radius:8px}
+dialog{width:100%;max-width:560px;margin:auto auto 0;padding:0 20px 20px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);max-height:86dvh;overflow:auto}dialog:focus{outline:none}dialog[open]{animation:up .5s var(--e,ease-out)}@keyframes up{from{transform:translateY(100%)}}dialog::backdrop{background:#0009;animation:f .5s}@keyframes f{from{opacity:0}}
+h2{margin:0;font-size:19px;line-height:1.4}.v{margin:2px 0 14px;font-size:14px;color:var(--sub)}ul{list-style:none;margin:0 0 18px;padding:0}li{padding:12px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.55}li small{display:block;font-size:14px;color:var(--sub)}
+.row{display:flex;gap:8px}.row>*{flex:1;display:grid;place-items:center;padding:0 12px;border-radius:10px;font-weight:700;text-decoration:none;min-height:52px!important}.ok{background:var(--btn)!important;color:var(--btnink)!important}a.b{border:1px solid var(--line)}
+.c{padding:14px 0;border-top:1px solid var(--line)}.h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.h strong{font-size:16px}.h small{display:block;font-size:14px;font-weight:400;color:var(--sub)}.t{flex:none;padding:2px 10px;border:1px solid var(--ac);border-radius:99px;color:var(--ac);font-size:14px;font-weight:700}.t.n{background:var(--ac);color:var(--card)}.q{display:grid;gap:8px;margin-top:10px;font-size:15px;line-height:1.65}.q>div{padding:10px 12px;border-radius:10px;background:var(--bg)}.q small{display:block;font-size:14px;color:var(--sub);font-weight:700}.z{color:var(--sub)}del,ins{text-decoration:underline;text-underline-offset:3px;font-weight:700}del{color:var(--sub)}ins{color:var(--ac)}
+.top{position:sticky;top:0;z-index:2;background:var(--card);padding:14px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}.top>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.top+.v{margin-top:10px}.xx{flex:none;width:44px;min-height:44px!important;margin:-6px -12px -6px 0;padding:0;display:grid;place-items:center;color:var(--sub)}
+h3{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-size:17px;line-height:1.4}h3 span,summary span{font-size:14px;font-weight:400;color:var(--sub)}summary{display:flex!important;justify-content:space-between;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}summary span{margin-left:auto}summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 12px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open]>summary::after{margin-top:4px;transform:rotate(225deg)}.mb{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;font-weight:700;text-align:center}li strong{font-size:16px}
+.tabs{display:flex;gap:8px;margin:10px 0 0}.tabs button{flex:1;border:1px solid var(--line);border-radius:10px;font-weight:700}.tabs [aria-pressed=true]{background:var(--ink);color:var(--card)}
+summary{min-height:48px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;font-weight:700}
+@media(max-width:375px){.y{display:none}}
+@media(min-width:721px){.q{grid-template-columns:1fr 1fr}dialog.L{max-width:860px}.w{display:inline}em,u{font-size:15px}dialog{margin:auto;border-bottom:1px solid var(--line);border-radius:16px}@keyframes up{from{opacity:0;transform:translateY(16px)}}}
+@media(max-width:380px){.go{gap:7px}.x{width:40px}}
+@media(prefers-reduced-motion:reduce){*,*::after,::backdrop{animation:none!important;transition:none!important}}
+@media print{:host{display:none!important}}`;
+const cross=n=>`<svg width="${n}" height="${n}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>`;
+const list=a=>`<ul>${a.map(x=>`<li><small>${kd(x[0])}</small><strong>${esc(x[1])}</strong><br>${esc(x[2])}</li>`).join('')}</ul>`;
+const lit=(t,g)=>esc(t).replace(/\[\[(.*?)\]\]/g,`<${g}>$1</${g}>`);
+const row=r=>{const k=kind(r);return `<div class="c"><div class="h"><strong>${esc(r[0])}<small>별표 4 ${esc(r[1])}</small></strong><span class="t ${k==='신설'?'n':''}">${k}</span></div><div class="q"><div><small>개정 전</small>${r[2]?lit(r[2],'del'):'<span class="z">없음 (신설)</span>'}</div><div><small>개정 후</small>${!r[3]?'<span class="z">없음 (삭제)</span>':r[2]?lit(r[3],'ins'):`<ins>${esc(r[3])}</ins>`}</div></div></div>`};
+const how=v=>v.how==='타법개정'?'<br>다른 법이 바뀌면서 함께 고쳐진 내용입니다.':'';
+const lawNow=v=>`<p class="v" style="margin:0 0 4px"><strong style="color:var(--ink)">${kd(v.day)} 시행</strong> · ${state(v.day)} · ${count(v)}${how(v)}</p>${v.rows.map(row).join('')}`;
+const lawOne=v=>`<details name="l"><summary>${kd(v.day)} 시행 <span>${count(v)}</span></summary>${how(v)?`<p class="v">${how(v).slice(4)}</p>`:''}${v.rows.map(row).join('')}</details>`;
+const TAIL='<p class="v" style="margin:14px 0">공사 중인 건물은 부칙의 적용례와 경과조치를 따로 확인하세요.</p>',ALT='<p class="v" style="margin:14px 0">개정 자료를 불러오지 못했습니다. 아래 원문에서 확인해 주세요.</p>';
+const lawAll=()=>{if(!LAW)return ALT;const n=nowLaw(),o=pastLaw(),f=o.slice(0,3),g=o.slice(3);return `<h3>이번 개정 <span>${n.length?n.length+'건':'없음'}</span></h3>${n.length?n.map(lawNow).join(''):`<p class="v">예정되거나 새로 시행된 개정이 없습니다.${o.length?' 별표 4가 마지막으로 바뀐 날은 '+kd(o[0].day)+'입니다.':''}</p>`}${o.length?`<h3>지난 개정 <span>${o.length}건</span></h3>`:''}${f.map(lawOne).join('')}${g.length?`<div class="more" hidden>${g.map(lawOne).join('')}</div><button class="mb" data-more="1">이전 개정 ${g.length}건 더 보기</button>`:''}${TAIL}`};
+const SRC='<a class="b" target="_blank" rel="noopener" href="https://www.law.go.kr/법령/소방시설설치및관리에관한법률시행령">원문 보기 ↗</a>',T4='소방시설법 시행령 별표 4 신구대비표';
+let closeStrip=null;
+const fold=()=>{const x=document.getElementById('law-bundle-detail');if(x)x.open=false};
+const host=c=>{const h=document.createElement('div');h.className=c;return [h,h.attachShadow({mode:'open'})]};
+function sheet(what){
+ fold();document.querySelector('.appnotice-sheet')?.remove();const [h,r]=host('appnotice-sheet');
+ const top=(t,x='')=>`<div class="top"><div><h2>${t}</h2><button class="xx" data-c="close" aria-label="닫기">${cross(18)}</button></div>${x}</div>`,ok='<button class="ok" data-c="seen">확인했음</button>';
+ const paint=tab=>what==='law'?`${top(T4)}${freshLaw().map(lawNow).join('')}${TAIL}<div class="row">${SRC}${ok}</div>`
+  :what==='up'?`${top('달라진 점')}${list(fresh())}<div class="row">${ok}</div>`
+  :`${top('변경 내역',C.law?`<div class="tabs"><button data-t="up" aria-pressed="${tab==='up'}">업데이트</button><button data-t="law" aria-pressed="${tab==='law'}">법령 개정</button></div>`:'')}${tab==='law'?`<p class="v" style="margin:0;font-weight:700">${T4}</p>${lawAll()}<div class="row">${SRC}</div>`:`<h3>최근 업데이트 <span>${recent().length}건</span></h3>${list(recent())}`}`;
+ r.innerHTML=`<style>${CSS}</style><dialog tabindex="-1" class="${C.law&&what!=='up'?'L':''}" aria-label="업데이트·개정 내용"></dialog>`;
+ const d=r.querySelector('dialog');d.innerHTML=paint('up');document.body.append(h);d.showModal();d.focus({preventScroll:true});d.scrollTop=0;
+ d.addEventListener('close',()=>h.remove());
+ d.addEventListener('click',e=>{if(e.target===d){d.close();return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.more){r.querySelector('.more').hidden=false;b.remove();return}
+  if(b.dataset.t){d.innerHTML=paint(b.dataset.t);d.scrollTop=0;r.querySelector(`[data-t=${b.dataset.t}]`).focus({preventScroll:true})}
+  if(b.dataset.c)d.close();if(b.dataset.c==='seen'&&closeStrip)closeStrip()})}
+function toast(t){document.querySelector('.appnotice-toast')?.remove();const h=document.createElement('div');h.className='appnotice-toast';h.setAttribute('role','status');h.textContent=t;document.body.append(h);setTimeout(()=>h.remove(),3600)}
+function button(){const e=document.querySelector(C.spot);if(!e)return;const [h,r]=host('appnotice-more');
+ r.innerHTML=`<style>button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-height:var(--h,48px);padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:var(--w,700);white-space:nowrap;cursor:pointer}div{${C.look}}button:focus-visible{outline:2px solid currentColor;outline-offset:2px}@media print{:host{display:none}}</style><div><button type="button">변경 내역${C.how==='after'?'<span aria-hidden="true">›</span>':''}</button></div>`;
+ r.querySelector('button').onclick=ev=>{ev.stopPropagation();sheet('all')};e[C.how](h)}
+function strip(){ // 자리를 먼저 잡고 내용을 채워, 읽는 동안 화면이 밀리지 않게 한다
+ const [h,r]=host('appnotice-strip');r.innerHTML=`<style>${CSS}</style><div class="s hide" role="status"><div><button class="go" type="button"></button><button class="x" type="button" aria-label="확인했음, 알림 닫기">${cross(16)}</button></div></div>`;
+ document.querySelector(C.after).after(h);const s=r.querySelector('.s');
+ const fit=()=>{const e=document.querySelector(C.align);if(!e||!h.isConnected)return;const p=Math.max(8,e.getBoundingClientRect().left-h.getBoundingClientRect().left);s.style.setProperty('--l',p+'px');s.style.setProperty('--r',Math.max(2,p-14)+'px')};fit();new ResizeObserver(fit).observe(h);
+ const fill=()=>{const L=freshLaw(),U=fresh(),law=L.length>0;if(!law&&!U.length){h.remove();closeStrip=null;return}
+  const v=L[0];r.querySelector('.go').innerHTML='<i></i>'+(law?`<b>법령 개정</b><em><span class="w">소방시설법 시행령 </span>별표 4 · <span class="y">${v.day.slice(0,4)}. </span>${kd(v.day).slice(6)} 시행${L.length>1?' 외 '+(L.length-1)+'건':''}<span class="w"> · 소방시설 기준 ${count(v)}</span></em><u>${state(v.day)}<span class="w"> · 신구대비표 보기</span> ›</u>`
+   :`<b>업데이트</b><em>${esc(U[0][1])}${U.length>1?' 외 '+(U.length-1)+'건':''}</em><u><span class="w">달라진 점 </span>보기 ›</u>`);
+  s.inert=false;s.classList.remove('bye');setTimeout(()=>s.classList.add('ping'));setTimeout(()=>s.classList.remove('hide'),still?0:320);
+  r.querySelector('.go').onclick=()=>sheet(law?'law':'up');
+  closeStrip=()=>{closeStrip=null;if(law)save({law:[...new Set([...(load().law||[]),...L.map(mark)])].slice(-20)});else save({up:id(NOTES[0])});
+   s.inert=true;s.classList.remove('ping');s.classList.add('bye');
+   if(law&&fresh().length){setTimeout(()=>{s.classList.add('hide');fill()},MS*.6);return}
+   setTimeout(()=>s.classList.add('shut'),MS*.35);setTimeout(()=>{h.remove();toast(C.where+'에서 다시 볼 수 있습니다.')},MS*1.4)};
+  r.querySelector('.x').onclick=()=>closeStrip&&closeStrip()};
+ return fill}
+async function start(){
+ if(!document.querySelector(C.after))return;button();
+ let fill=fresh().length?strip():null;
+ if(C.law){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),q=await fetch(C.law,{cache:'no-cache',signal:c.signal});clearTimeout(t);if(q.ok){const j=await q.json();if(j.schemaVersion===1&&Array.isArray(j.versions))LAW=j.versions.filter(v=>/^\d{4}-\d\d-\d\d$/.test(v.day)&&v.rows?.length)}}catch(e){}}
+ if(!fill&&freshLaw().length)fill=strip();if(fill)fill()}
+start();
+})();
+</script>
+<!-- APP-NOTICE-END -->
 <!-- INSTALL-START (홈 화면 설치 안내 · 설치되지 않은 기기는 열 때마다 · 새 버전 자동 확인) -->
 <script>
 (function(){try{
