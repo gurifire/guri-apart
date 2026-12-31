@@ -1552,17 +1552,15 @@
 </style>
 <script id="app-notice-js">
 /* 상단 알림 한 줄(업데이트·법령 개정)과 '변경 내역' 창.
-   앱을 고친 뒤 알릴 것이 있으면 NOTES 맨 위에 한 줄([날짜, 제목, 설명])을 더한다. 이용자가 느끼는 변화만 적는다.
-   보여 주는 규칙: 업데이트는 30일 동안 최대 5건. 닫으면 새 줄이 생길 때까지 다시 뜨지 않는다. */
+   앱을 고친 뒤 알릴 것이 있으면 NOTES 맨 위에 한 줄([날짜, 제목, 설명])을 더한다. 중요한 것만 적는다.
+   (새 기능, 판정·기준이 바뀐 것, 쓰는 방법이 바뀐 것. 화면 다듬기·작은 오류 수정·설치 안내는 적지 않는다)
+   보여 주는 규칙: 업데이트는 30일 동안 최대 3건. 닫으면 새 줄이 생길 때까지 다시 뜨지 않는다. */
 (()=>{'use strict';
 const NOTES=[
- ["2026-12-31", "변경 내역 추가", "앱에서 달라진 점을 위쪽 알림과 ☰ 목록의 '변경 내역'에서 볼 수 있습니다."],
- ["2026-12-30", "태블릿 화면 가림 수정", "태블릿에서 제목줄이 가려지던 문제를 고쳤습니다."],
- ["2026-12-16", "지도 색 문제 수정", "어두운 화면 설정에서 지도와 표시 색이 바뀌던 문제를 고쳤습니다."],
- ["2026-12-16", "홈 화면 설치", "휴대폰 홈 화면에 앱으로 설치할 수 있습니다."]
+ ["2026-11-19", "아파트 검색 개선", "띄어쓰기가 다르거나 발음이 비슷해도 아파트를 찾습니다."]
 ];
 const C={"key":"guri-apart:notice","after":".app>header","align":".title-row","spot":"#apartmentDrawer .panel-head","how":"after","where":"☰ 목록의 '변경 내역'","look":"margin:0 0 10px;border:1px solid #cfd9e5;border-radius:10px;padding:0 12px;background:#fff;color:#103b67;font-size:15px"};
-const KEEP=30,MAX=5,LAWDAYS=90;
+const KEEP=30,MAX=3,LAWDAYS=90;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,MS=still?0:700;
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 const days=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5),plus=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
@@ -1571,7 +1569,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let mem={};const load=()=>{try{return JSON.parse(localStorage.getItem(C.key))||{}}catch(e){return mem}},save=o=>{mem={...load(),...o};try{localStorage.setItem(C.key,JSON.stringify(mem))}catch(e){}};
 const id=x=>x[0]+' '+x[1];
 const recent=()=>{const a=NOTES.filter(x=>days(x[0])<=0&&days(x[0])>=-KEEP);return a.length?a.slice(0,MAX):NOTES.slice(0,1)};
-const fresh=()=>{const s=load().up,i=NOTES.findIndex(x=>id(x)===s);return (i<0?NOTES:NOTES.slice(0,i)).filter(x=>days(x[0])<=0&&days(x[0])>=-KEEP).slice(0,MAX)};
+const fresh=()=>{const s=load().up,i=NOTES.findIndex(x=>id(x)===s);return (i>=0?NOTES.slice(0,i):s?NOTES.filter(x=>x[0]>s.slice(0,10)):NOTES).filter(x=>days(x[0])<=0&&days(x[0])>=-KEEP).slice(0,MAX)};
 let LAW=null;
 const kind=r=>r[2]?r[3]?'변경':'삭제':'신설',count=v=>['변경','신설','삭제'].map(k=>[k,v.rows.filter(r=>kind(r)===k).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ');
 const nowLaw=()=>(LAW||[]).filter(v=>days(v.day)>=-LAWDAYS),pastLaw=()=>(LAW||[]).filter(v=>days(v.day)<-LAWDAYS);
@@ -1599,6 +1597,7 @@ summary{min-height:48px;padding:12px 0;border-top:1px solid var(--line);cursor:p
 @media(min-width:721px){.q{grid-template-columns:1fr 1fr}dialog.L{max-width:860px}.w{display:inline}em,u{font-size:15px}dialog{margin:auto;border-bottom:1px solid var(--line);border-radius:16px}@keyframes up{from{opacity:0;transform:translateY(16px)}}}
 @media(max-width:380px){.go{gap:7px}.x{width:40px}}
 @media(prefers-reduced-motion:reduce){*,*::after,::backdrop{animation:none!important;transition:none!important}}
+.top+ul li:first-child{border-top:0}
 @media print{:host{display:none!important}}`;
 const cross=n=>`<svg width="${n}" height="${n}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>`;
 const list=a=>`<ul>${a.map(x=>`<li><small>${kd(x[0])}</small><strong>${esc(x[1])}</strong><br>${esc(x[2])}</li>`).join('')}</ul>`;
