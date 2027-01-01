@@ -100,6 +100,9 @@
     
   </style>
 <style id="edits-css">
+/* 한글 줄바꿈: 낱말 중간에서 끊지 않음(띄어쓰기 기준), 칸보다 긴 낱말만 나눔 */
+html{word-break:keep-all;overflow-wrap:break-word}
+
 /* EDITS-CSS: 시설 정보 입력·십자선 위치 잡기·수정 자료 내려받기 */
 .facility-info-editor{margin:0 0 8px;padding:8px;border:1px solid #cfe0f3;border-radius:8px;background:#fff}
 .facility-info-editor[hidden]{display:none}
@@ -182,7 +185,7 @@
       <section class="correction-panel" id="correctionPanel" aria-label="시설 좌표 보정 도구">
         <button class="correction-toggle" id="correctionToggle" type="button" aria-expanded="false">좌표 보정 도구</button>
         <div class="correction-body">
-          <p class="correction-help">아파트를 선택한 뒤 보정 모드를 켜고 시설·동번호·APT 마커를 끌거나 위도·경도를 직접 입력하세요.</p>
+          <p class="correction-help">아파트를 선택한 뒤 보정 모드를 켜고 시설, 동번호, APT 마커를 누르거나 끌어서 고치세요. 「십자선으로 위치 옮기기」도 쓸 수 있습니다.</p>
           <div class="correction-status" id="correctionStatus">보정 모드 꺼짐</div>
           <div class="coordinate-editor">
             <div class="coordinate-selected" id="coordinateSelected">수정할 마커를 선택해 주세요</div>
@@ -1067,7 +1070,7 @@
       const q=query.trim().toLowerCase();
       const filtered=apartments.filter(a=>matchesApartment(a,q));
       document.getElementById('count').textContent=`${filtered.length}개소`;
-      document.getElementById('aptList').innerHTML=filtered.map(a=>`<button class="apt-card ${selectedApartment===a.id?'active':''}" data-id="${a.id}"><div class="apt-name">${a.no}. ${a.name}</div><div class="apt-address">${a.address}</div><div class="facility-count">${a.blocks}개 동, 송수구 ${a.facilities.filter(f=>f.type==='siamese').length}개, 수신반 ${a.facilities.filter(f=>f.type==='receiver').length}개, 볼라드 ${a.facilities.filter(f=>f.type==='bollard').length}곳</div></button>`).join('') || '<p style="font-size:.82rem;color:#627086;padding:8px">검색 결과가 없습니다.</p>';
+      document.getElementById('aptList').innerHTML=filtered.map(a=>`<button class="apt-card ${selectedApartment===a.id?'active':''}" data-id="${a.id}"><div class="apt-name">${a.no}. ${String(a.name).replace(/(.)(아파트)$/,'$1<wbr>$2')}</div><div class="apt-address">${a.address}</div><div class="facility-count">${a.blocks}개&nbsp;동, 송수구&nbsp;${a.facilities.filter(f=>f.type==='siamese').length}개, 수신반&nbsp;${a.facilities.filter(f=>f.type==='receiver').length}개, 볼라드&nbsp;${a.facilities.filter(f=>f.type==='bollard').length}곳</div></button>`).join('') || '<p style="font-size:.82rem;color:#627086;padding:8px">검색 결과가 없습니다.</p>';
       document.querySelectorAll('.apt-card').forEach(el=>el.addEventListener('click',()=>selectApartment(el.dataset.id)));
     }
 
