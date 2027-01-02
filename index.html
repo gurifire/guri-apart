@@ -100,6 +100,7 @@
     
   </style>
 <style id="edits-css">
+.adder-panel .facility-adder{margin:0;border:0;padding:0;background:transparent}
 .correction-actions button[hidden]{display:none}
 /* 한글 줄바꿈: 낱말 중간에서 끊지 않음(띄어쓰기 기준), 칸보다 긴 낱말만 나눔 */
 html{word-break:keep-all;overflow-wrap:break-word}
@@ -195,11 +196,11 @@ html{word-break:keep-all;overflow-wrap:break-word}
               <div class="facility-info-grid">
                 <label class="wide">시설 명칭<input id="infoLabel" placeholder="예: 101동 송수구"></label>
                 <label>동<input id="infoDong" placeholder="예: 101동"></label>
-                <label data-for="siamese">지하주차장<select id="infoBasement"><option value="">선택 안 함</option><option>포함</option><option>미포함</option><option>없음</option></select></label>
+                <label data-for="siamese">지하주차장<select id="infoBasement"><option value="">선택</option><option>포함</option><option>미포함</option><option>없음</option></select></label>
                 <label class="wide" data-for="siamese">송수구역 (담당 동·라인·층)<input id="infoArea" placeholder="예: 101·103동 1~3라인 전층"></label>
-                <label data-for="receiver">주·부 구분<select id="infoReceiverKind"><option value="">선택 안 함</option><option>주수신반</option><option>부수신반</option></select></label>
+                <label data-for="receiver">주·부 구분<select id="infoReceiverKind"><option value="">선택</option><option>주수신반</option><option>부수신반</option></select></label>
                 <label class="wide" data-for="receiver">설치장소 (동·층·실)<input id="infoPlace" placeholder="예: 관리동 지하1층 방재실"></label>
-                <label data-for="bollard">종류<select id="infoBollardKind"><option value="">선택 안 함</option><option>고정식</option><option>탈착식</option></select></label>
+                <label data-for="bollard">종류<select id="infoBollardKind"><option value="">선택</option><option>고정식</option><option>탈착식</option></select></label>
                 <label class="wide" data-for="bollard">제거 방법·열쇠 보관<input id="infoRemoval" placeholder="예: 열쇠는 경비실"></label>
                 <label class="wide">메모<textarea id="infoMemo" placeholder="현장 확인 내용 등"></textarea></label>
               </div>
@@ -215,8 +216,22 @@ html{word-break:keep-all;overflow-wrap:break-word}
             <button class="coordinate-delete" id="deleteFacilityBtn" type="button" disabled>선택 소방시설 삭제</button>
             <div class="coordinate-error" id="coordinateError" role="alert"></div>
           </div>
+          <div class="correction-actions">
+            <button class="primary" id="correctionModeBtn" type="button" hidden>수정 끝내기</button>
+            <button id="undoCorrectionBtn" type="button" disabled>마지막 수정 취소</button>
+            <button id="resetCorrectionBtn" type="button" disabled>전체 원복</button>
+            <button id="exportCorrectionBtn" type="button" disabled>CSV 내보내기</button>
+            <button id="clearSavedBtn" type="button" disabled>선택 마커 원복</button>
+            <div class="edits-box"><div class="edits-pending" id="editsPending">이 기기에만 있는 수정 0건</div><button class="edits-download" id="downloadEditsBtn" type="button" disabled>수정 자료 내려받기</button><button class="edits-clear" id="clearLocalEditsBtn" type="button" disabled>이 기기 수정 기록 비우기</button></div>
+          </div>
+          <div class="correction-count" id="correctionCount">수정된 마커 0개</div>
+        </div>
+      </section>
+      <section class="correction-panel adder-panel" id="adderPanel" aria-label="소방시설 추가 도구">
+        <button class="correction-toggle" id="adderToggle" type="button" aria-expanded="false" disabled>소방시설 추가 도구</button>
+        <div class="correction-body">
+          <p class="correction-help">아파트를 선택한 뒤 종류를 고르고 「십자선 위치에 추가」를 누르세요. 추가한 뒤에는 「좌표 보정 도구」에서 정보를 입력하고 내려받을 수 있습니다.</p>
           <div class="facility-adder">
-            <div class="facility-adder-title">소방시설 마커 추가</div>
             <div class="facility-adder-grid">
               <label>시설 종류<select id="newFacilityType"><option value="receiver">수신반</option><option value="siamese">송수구</option><option value="bollard">볼라드</option></select></label>
               <label>시설 명칭<input id="newFacilityLabel" placeholder="예: 101동 수신반"></label>
@@ -227,15 +242,6 @@ html{word-break:keep-all;overflow-wrap:break-word}
             <button class="facility-adder-cross" id="crosshairAddBtn" type="button">십자선 위치에 추가</button>
             <div class="facility-adder-status" id="facilityAdderStatus" role="status">추가할 단지를 먼저 선택해 주세요.</div>
           </div>
-          <div class="correction-actions">
-            <button class="primary" id="correctionModeBtn" type="button" hidden>수정 끝내기</button>
-            <button id="undoCorrectionBtn" type="button" disabled>마지막 수정 취소</button>
-            <button id="resetCorrectionBtn" type="button" disabled>전체 원복</button>
-            <button id="exportCorrectionBtn" type="button" disabled>CSV 내보내기</button>
-            <button id="clearSavedBtn" type="button" disabled>선택 마커 원복</button>
-            <div class="edits-box"><div class="edits-pending" id="editsPending">이 기기에만 있는 수정 0건</div><button class="edits-download" id="downloadEditsBtn" type="button" disabled>수정 자료 내려받기</button><button class="edits-clear" id="clearLocalEditsBtn" type="button" disabled>이 기기 수정 기록 비우기</button></div>
-          </div>
-          <div class="correction-count" id="correctionCount">수정된 마커 0개</div>
         </div>
       </section>
 
@@ -1191,6 +1197,13 @@ html{word-break:keep-all;overflow-wrap:break-word}
       savedCorrections[id]={lat:facility.lat,lng:facility.lng,modifiedAt:new Date().toISOString(),added:true};
       if(!persistAddedFacilities()||!persistCorrections()){setFacilityAdderStatus('브라우저 저장에 실패했습니다. CSV로 내보내 주세요.',true)}else setFacilityAdderStatus(`${label} 추가·저장 완료`);
       document.getElementById('newFacilityLabel').value='';renderMap();renderList(document.getElementById('searchInput').value);selectCorrectionFacility(apt,facility);updateCorrectionUI();
+      showAddedFacilityInEditor(apt,facility);
+    }
+    function showAddedFacilityInEditor(apt,facility){
+      // 추가한 시설은 「좌표 보정 도구」로 넘겨 바로 정보를 입력할 수 있게 한다.
+      if(typeof applyFacilityInfo==='function')applyFacilityInfo(facility);
+      setAdderPanelOpen(false);setCorrectionPanelOpen(true);syncCorrectionModeWithPanels();selectCorrectionFacility(apt,facility);
+      requestAnimationFrame(()=>{const box=document.getElementById('facilityInfoEditor');if(box&&!box.hidden){editToolsStack.scrollTop+=box.getBoundingClientRect().top-editToolsStack.getBoundingClientRect().top-8;document.getElementById('facilityInfoStatus').textContent='추가했습니다. 정보를 입력하고 「정보 저장」을 누르세요.'}});
     }
 
     function deleteSelectedFacility(){
@@ -1278,18 +1291,21 @@ html{word-break:keep-all;overflow-wrap:break-word}
 
     document.getElementById('closeDetail').addEventListener('click',()=>document.getElementById('detail').classList.remove('open'));
     const correctionPanel=document.getElementById('correctionPanel'),editToolsStack=document.querySelector('.edit-tools-stack'),editToolsLauncher=document.getElementById('editToolsLauncher');
-    const editPassword=document.getElementById('editPassword'),editUnlockBtn=document.getElementById('editUnlockBtn'),editLockStatus=document.getElementById('editLockStatus'),editToolsPanel=document.getElementById('editToolsPanel'),editToolsToggleButton=document.getElementById('editToolsToggle'),correctionToggleButton=document.getElementById('correctionToggle');
+    const editPassword=document.getElementById('editPassword'),editUnlockBtn=document.getElementById('editUnlockBtn'),editLockStatus=document.getElementById('editLockStatus'),editToolsPanel=document.getElementById('editToolsPanel'),editToolsToggleButton=document.getElementById('editToolsToggle'),correctionToggleButton=document.getElementById('correctionToggle'),adderPanel=document.getElementById('adderPanel'),adderToggleButton=document.getElementById('adderToggle');
     editToolsToggleButton.disabled=true;correctionToggleButton.disabled=true;
     function unlockEditTools(){
       if(editPassword.value!=='0119'){editLockStatus.textContent='암호가 올바르지 않습니다.';editLockStatus.className='edit-lock-status error';editPassword.select();return}
-      editToolsToggleButton.disabled=false;correctionToggleButton.disabled=false;editPassword.disabled=true;editUnlockBtn.disabled=true;editLockStatus.textContent='수정 권한이 열렸습니다.';editLockStatus.className='edit-lock-status unlocked';
+      editToolsToggleButton.disabled=false;correctionToggleButton.disabled=false;adderToggleButton.disabled=false;editPassword.disabled=true;editUnlockBtn.disabled=true;editLockStatus.textContent='수정 권한이 열렸습니다.';editLockStatus.className='edit-lock-status unlocked';
     }
     editUnlockBtn.addEventListener('click',unlockEditTools);editPassword.addEventListener('keydown',e=>{if(e.key==='Enter')unlockEditTools()});
     function fitEditToolsViewport(){if(!editToolsStack.classList.contains('open')){editToolsStack.style.removeProperty('max-height');return}const viewportHeight=window.visualViewport?.height||window.innerHeight,top=editToolsStack.getBoundingClientRect().top;editToolsStack.style.maxHeight=Math.max(120,viewportHeight-top-8)+'px'}
     editToolsLauncher.addEventListener('click',()=>{const open=editToolsStack.classList.toggle('open');editToolsLauncher.setAttribute('aria-expanded',String(open));editToolsLauncher.setAttribute('aria-label',open?'편집 도구 닫기':'편집 도구 열기');fitEditToolsViewport();if(open&&!editPassword.disabled)setTimeout(()=>editPassword.focus(),0);syncCorrectionModeWithPanels()});
     ['touchmove','wheel'].forEach(type=>editToolsStack.addEventListener(type,e=>e.stopPropagation(),{passive:true}));window.addEventListener('resize',fitEditToolsViewport);window.visualViewport?.addEventListener('resize',fitEditToolsViewport);
     editToolsToggleButton.addEventListener('click',e=>{const open=editToolsPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open));syncCorrectionModeWithPanels()});
-    document.getElementById('correctionToggle').addEventListener('click',e=>{const open=correctionPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open));syncCorrectionModeWithPanels()});
+    document.getElementById('correctionToggle').addEventListener('click',e=>{const open=correctionPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open));if(open)setAdderPanelOpen(false);syncCorrectionModeWithPanels()});
+    function setAdderPanelOpen(open){adderPanel.classList.toggle('open',open);adderToggleButton.setAttribute('aria-expanded',String(open))}
+    function setCorrectionPanelOpen(open){correctionPanel.classList.toggle('open',open);document.getElementById('correctionToggle').setAttribute('aria-expanded',String(open))}
+    adderToggleButton.addEventListener('click',()=>{const open=!adderPanel.classList.contains('open');setAdderPanelOpen(open);if(open)setCorrectionPanelOpen(false);syncCorrectionModeWithPanels()});
     // 수정 상태: 「좌표 보정 도구」가 열려 있는 동안만 켜짐 (시작 버튼 없음)
     function setCorrectionMode(on){
       if(on===correctionMode)return true;
@@ -1298,9 +1314,9 @@ html{word-break:keep-all;overflow-wrap:break-word}
     }
     function syncCorrectionModeWithPanels(){
       const unlocked=!correctionToggleButton.disabled;
-      setCorrectionMode(unlocked&&editToolsStack.classList.contains('open')&&editToolsPanel.classList.contains('open')&&correctionPanel.classList.contains('open'));
+      setCorrectionMode(unlocked&&editToolsStack.classList.contains('open')&&editToolsPanel.classList.contains('open')&&(correctionPanel.classList.contains('open')||adderPanel.classList.contains('open')));
     }
-    document.getElementById('correctionModeBtn').addEventListener('click',()=>{if(!setCorrectionMode(false))return;correctionPanel.classList.remove('open');document.getElementById('correctionToggle').setAttribute('aria-expanded','false')});
+    document.getElementById('correctionModeBtn').addEventListener('click',()=>{if(!setCorrectionMode(false))return;setCorrectionPanelOpen(false);setAdderPanelOpen(false)});
     document.getElementById('undoCorrectionBtn').addEventListener('click',undoLastCorrection);
     document.getElementById('resetCorrectionBtn').addEventListener('click',resetAllCorrections);
     document.getElementById('exportCorrectionBtn').addEventListener('click',exportCorrections);
@@ -1399,9 +1415,7 @@ html{word-break:keep-all;overflow-wrap:break-word}
       if(!Number.isFinite(c.lat)||!Number.isFinite(c.lng))return;
       if(state.mode==='move'){const {apt,facility}=state.target;applyFacilityCoordinates(apt,facility,c.lat,c.lng,true);showCorrectionNotice(`${apt.name} · ${correctionLabel(apt,facility)}`,facility.lat,facility.lng);return}
       document.getElementById('newFacilityLat').value=c.lat.toFixed(8);document.getElementById('newFacilityLng').value=c.lng.toFixed(8);
-      const apt=apartments.find(item=>item.id===selectedApartment);const before=apt?apt.facilities.length:0;
       addFacilityFromInputs();
-      if(apt&&apt.facilities.length>before){const added=apt.facilities[apt.facilities.length-1];applyFacilityInfo(added);selectCorrectionFacility(apt,added)}
     }
     document.getElementById('crosshairMoveBtn').addEventListener('click',()=>startCrosshair('move'));
     document.getElementById('crosshairAddBtn').addEventListener('click',()=>startCrosshair('add'));
