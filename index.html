@@ -117,8 +117,6 @@ html{word-break:keep-all;overflow-wrap:break-word}
 .facility-info-grid input:focus,.facility-info-grid select:focus,.facility-info-grid textarea:focus{border-color:#1677d2;box-shadow:0 0 0 2px rgba(22,119,210,.12)}
 .facility-info-save{width:100%;margin-top:6px;min-height:32px;border:0;border-radius:7px;background:#173b63;color:#fff;font-size:.7rem;font-weight:800}
 .facility-info-status{margin-top:5px;font-size:.62rem;color:#627086;line-height:1.35;min-height:1em}
-.crosshair-move{width:100%;margin-top:6px;min-height:32px;border:1px solid #1677d2;border-radius:7px;background:#fff;color:#1677d2;font-size:.7rem;font-weight:800}
-.crosshair-move:disabled{opacity:.45;cursor:not-allowed}
 .facility-adder-cross{width:100%;margin-top:5px;min-height:32px;border:1px solid #1677d2;border-radius:7px;background:#fff;color:#1677d2;font-size:.68rem;font-weight:800}
 .edits-box{grid-column:1/-1;margin-top:2px;padding:8px;border:1px solid #cfe0f3;border-radius:8px;background:#f4f8fd}
 .edits-pending{font-size:.64rem;color:#33455e;line-height:1.4;margin-bottom:6px}
@@ -187,7 +185,7 @@ html{word-break:keep-all;overflow-wrap:break-word}
       <section class="correction-panel" id="correctionPanel" aria-label="시설 좌표 보정 도구">
         <button class="correction-toggle" id="correctionToggle" type="button" aria-expanded="false">좌표 보정 도구</button>
         <div class="correction-body">
-          <p class="correction-help">아파트를 선택한 뒤 시설, 동번호, APT 마커를 누르거나 끌어서 고치세요. 「십자선으로 위치 옮기기」도 쓸 수 있습니다.</p>
+          <p class="correction-help">아파트를 선택한 뒤 시설, 동번호, APT 마커를 끌어서 옮기세요. 마커를 누르면 정보를 고칠 수 있습니다.</p>
           <div class="correction-status" id="correctionStatus">수정이 끝났습니다</div>
           <div class="coordinate-editor">
             <div class="coordinate-selected" id="coordinateSelected">수정할 마커를 선택해 주세요</div>
@@ -211,7 +209,6 @@ html{word-break:keep-all;overflow-wrap:break-word}
               <label>위도<input id="coordinateLat" inputmode="decimal" placeholder="37.00000000" disabled></label>
               <label>경도<input id="coordinateLng" inputmode="decimal" placeholder="127.00000000" disabled></label>
             </div>
-            <button class="crosshair-move" id="crosshairMoveBtn" type="button" disabled>십자선으로 위치 옮기기</button>
             <button class="coordinate-apply" id="coordinateApplyBtn" type="button" disabled>입력 좌표 적용</button>
             <button class="coordinate-delete" id="deleteFacilityBtn" type="button" disabled>선택 소방시설 삭제</button>
             <div class="coordinate-error" id="coordinateError" role="alert"></div>
@@ -525,11 +522,34 @@ html{word-break:keep-all;overflow-wrap:break-word}
         extend(c){this._raw.extend(c);return this}
       }
       class CompatMarker{
-        constructor(opt={}){this._position=opt.position;this._visible=true;this._draggable=false;this._listeners=[];this._content=opt.icon&&opt.icon.content||'';const holder=document.createElement('div');holder.innerHTML=this._content;this._node=holder.firstElementChild||holder;this._overlay=new K.CustomOverlay({map:opt.map,position:opt.position,content:this._node,xAnchor:.5,yAnchor:.5,zIndex:opt.zIndex||550})}
+        constructor(opt={}){this._position=opt.position;this._visible=true;this._draggable=false;this._listeners=[];this._content=opt.icon&&opt.icon.content||'';const holder=document.createElement('div');holder.innerHTML=this._content;this._node=holder.firstElementChild||holder;this._dragEnd=[];this._bindDrag(this._node);this._overlay=new K.CustomOverlay({map:opt.map,position:opt.position,content:this._node,xAnchor:.5,yAnchor:.5,zIndex:opt.zIndex||550})}
         setMap(m){this._overlay.setMap(m)}
         setVisible(v){this._visible=!!v;this._overlay.setMap(v?map:null)}
-        setIcon(icon){this._content=icon&&icon.content||this._content;const holder=document.createElement('div');holder.innerHTML=this._content;this._node=holder.firstElementChild||holder;this._listeners.forEach(({type,fn})=>this._node.addEventListener(type,fn));this._overlay.setContent(this._node)}
-        setDraggable(v){this._draggable=!!v}
+        setIcon(icon){this._content=icon&&icon.content||this._content;const holder=document.createElement('div');holder.innerHTML=this._content;this._node=holder.firstElementChild||holder;this._bindDrag(this._node);this._listeners.forEach(({type,fn})=>this._node.addEventListener(type,fn));this._overlay.setContent(this._node)}
+        setDraggable(v){this._draggable=!!v;if(!this._draggable)this._finishDrag();if(this._node)this._node.style.touchAction=this._draggable?'none':''}
+        /* 수정 중일 때 마커를 손가락·마우스로 끌어서 옮김 (카카오 지도) */
+        _bindDrag(node){
+          if(!node||node.__dragBound)return;node.__dragBound=true;
+          if(this._draggable)node.style.touchAction='none';
+          node.addEventListener('dragstart',e=>e.preventDefault());
+          node.addEventListener('click',e=>{if(performance.now()<(this._suppressClick||0)){e.stopImmediatePropagation();e.preventDefault()}},true);
+          node.addEventListener('pointerdown',e=>{
+            if(!this._draggable||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+            const proj=map.getProjection();const start=proj.fromCoordToOffset(this._overlay.getPosition());
+            this._drag={id:e.pointerId,node,x:e.clientX,y:e.clientY,sx:start.x,sy:start.y,moved:false};
+            e.stopPropagation();try{map.setDraggable(false)}catch(err){}try{node.setPointerCapture(e.pointerId)}catch(err){}
+          });
+          node.addEventListener('pointermove',e=>{
+            const d=this._drag;if(!d||e.pointerId!==d.id)return;e.preventDefault();e.stopPropagation();
+            const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<4)return;d.moved=true;
+            const p=map.getProjection().fromOffsetToCoord(new K.Point(d.sx+dx,d.sy+dy));this._position=p;this._overlay.setPosition(p);
+          });
+          ['pointerup','pointercancel','lostpointercapture'].forEach(type=>node.addEventListener(type,e=>{const d=this._drag;if(d&&e.pointerId===d.id){e.stopPropagation();this._finishDrag()}}));
+        }
+        _finishDrag(){
+          const d=this._drag;if(!d)return;this._drag=null;try{map.setDraggable(true)}catch(err){}
+          if(d.moved){this._suppressClick=performance.now()+400;(this._dragEnd||[]).forEach(fn=>{try{fn()}catch(err){console.error(err)}})}
+        }
         getPosition(){const p=this._overlay.getPosition();return{lat:()=>p.getLat(),lng:()=>p.getLng(),getLat:()=>p.getLat(),getLng:()=>p.getLng()}}
         setPosition(p){this._position=p;this._overlay.setPosition(p)}
       }
@@ -539,6 +559,7 @@ html{word-break:keep-all;overflow-wrap:break-word}
       }
       const EventAdapter={
         addListener(target,type,fn){
+          if(target&&target._node&&type==='dragend'){target._dragEnd=target._dragEnd||[];target._dragEnd.push(fn);return fn}
           if(target&&target._node&&(type==='click'||type==='mousedown'||type==='mouseup')){target._listeners=target._listeners||[];target._listeners.push({type,fn});target._node.addEventListener(type,fn);return fn}
           const raw=target&&target._overlay?target._overlay:target&&target._raw?target._raw:target;
           const wrapped=e=>fn(e&&e.latLng?{coord:{lat:()=>e.latLng.getLat(),lng:()=>e.latLng.getLng()},domEvent:e.domEvent||e}:e);
@@ -1417,7 +1438,6 @@ html{word-break:keep-all;overflow-wrap:break-word}
       document.getElementById('newFacilityLat').value=c.lat.toFixed(8);document.getElementById('newFacilityLng').value=c.lng.toFixed(8);
       addFacilityFromInputs();
     }
-    document.getElementById('crosshairMoveBtn').addEventListener('click',()=>startCrosshair('move'));
     document.getElementById('crosshairAddBtn').addEventListener('click',()=>startCrosshair('add'));
     document.getElementById('crosshairOk').addEventListener('click',confirmCrosshair);
     document.getElementById('crosshairCancel').addEventListener('click',endCrosshair);
@@ -1433,7 +1453,6 @@ html{word-break:keep-all;overflow-wrap:break-word}
       pending.textContent=n?`이 기기에만 있는 수정 ${n}건 · 내려받아 깃허브에 올리면 모두에게 반영됩니다.`:'이 기기에만 있는 수정 0건';
       document.getElementById('downloadEditsBtn').disabled=!n;document.getElementById('clearLocalEditsBtn').disabled=!n;
       const selected=selectedCorrectionFacilityId&&findFacilityById(selectedCorrectionFacilityId);
-      document.getElementById('crosshairMoveBtn').disabled=!(correctionMode&&selected);
       if(!correctionMode&&crosshairState)endCrosshair();
       if(!correctionMode||!selected)renderFacilityInfoEditor(null,null);
     }
