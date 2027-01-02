@@ -2,7 +2,7 @@
    앱의 「수정 자료 내려받기」로 만든 파일입니다. 이름(edits.js)을 바꾸지 말고 깃허브 guri-apart 저장소에 그대로 올려 주세요. */
 window.GURI_PUBLISHED_EDITS={
  "version": 1,
- "exportedAt": "2027-01-02T01:07:41.566Z",
+ "exportedAt": "2027-01-02T01:34:38.563Z",
  "corrections": {
   "APT-004-R1": {
    "lat": 37.59932687,
@@ -39,6 +39,10 @@ window.GURI_PUBLISHED_EDITS={
   "APT-004-Umvrc71kx3tw": {
    "lat": 37.59949592,
    "lng": 127.12953359
+  },
+  "APT-004-S2": {
+   "lat": 37.59934937,
+   "lng": 127.12929321
   }
  },
  "added": [],
@@ -104,6 +108,9 @@ window.GURI_PUBLISHED_EDITS={
    "bollardKind": "탈착식",
    "removal": "경비실 키 보관",
    "modifiedAt": "2027-01-02T01:07:25.530Z"
+  },
+  "APT-004-S2": {
+   "modifiedAt": "2027-01-02T01:34:34.103Z"
   }
  }
 };
