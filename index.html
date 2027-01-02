@@ -100,6 +100,7 @@
     
   </style>
 <style id="edits-css">
+.correction-actions button[hidden]{display:none}
 /* 한글 줄바꿈: 낱말 중간에서 끊지 않음(띄어쓰기 기준), 칸보다 긴 낱말만 나눔 */
 html{word-break:keep-all;overflow-wrap:break-word}
 
@@ -185,8 +186,8 @@ html{word-break:keep-all;overflow-wrap:break-word}
       <section class="correction-panel" id="correctionPanel" aria-label="시설 좌표 보정 도구">
         <button class="correction-toggle" id="correctionToggle" type="button" aria-expanded="false">좌표 보정 도구</button>
         <div class="correction-body">
-          <p class="correction-help">아파트를 선택한 뒤 보정 모드를 켜고 시설, 동번호, APT 마커를 누르거나 끌어서 고치세요. 「십자선으로 위치 옮기기」도 쓸 수 있습니다.</p>
-          <div class="correction-status" id="correctionStatus">보정 모드 꺼짐</div>
+          <p class="correction-help">아파트를 선택한 뒤 시설, 동번호, APT 마커를 누르거나 끌어서 고치세요. 「십자선으로 위치 옮기기」도 쓸 수 있습니다.</p>
+          <div class="correction-status" id="correctionStatus">수정이 끝났습니다</div>
           <div class="coordinate-editor">
             <div class="coordinate-selected" id="coordinateSelected">수정할 마커를 선택해 주세요</div>
             <div class="facility-info-editor" id="facilityInfoEditor" hidden>
@@ -227,7 +228,7 @@ html{word-break:keep-all;overflow-wrap:break-word}
             <div class="facility-adder-status" id="facilityAdderStatus" role="status">추가할 단지를 먼저 선택해 주세요.</div>
           </div>
           <div class="correction-actions">
-            <button class="primary" id="correctionModeBtn" type="button">좌표 보정 시작</button>
+            <button class="primary" id="correctionModeBtn" type="button" hidden>수정 끝내기</button>
             <button id="undoCorrectionBtn" type="button" disabled>마지막 수정 취소</button>
             <button id="resetCorrectionBtn" type="button" disabled>전체 원복</button>
             <button id="exportCorrectionBtn" type="button" disabled>CSV 내보내기</button>
@@ -1214,9 +1215,9 @@ html{word-break:keep-all;overflow-wrap:break-word}
     function updateCorrectionUI(){
       const count=Object.keys(savedCorrections).length;
       const status=document.getElementById('correctionStatus');
-      status.textContent=correctionMode?(selectedApartment?'보정 모드 켜짐 · 마커를 끌어 이동':'보정 모드 켜짐 · 아파트를 먼저 선택'):(correctionSaveError?'저장 실패 · CSV로 내보내 주세요':Object.keys(savedCorrections).length?'보정 모드 꺼짐 · 좌표 저장 완료':'보정 모드 꺼짐');
+      status.textContent=correctionMode?(selectedApartment?'수정 중 · 마커를 누르거나 끌어서 고치세요':'수정 중 · 아파트를 먼저 선택하세요'):(correctionSaveError?'저장 실패 · CSV로 내보내 주세요':'수정이 끝났습니다');
       status.classList.toggle('active',correctionMode);
-      document.getElementById('correctionModeBtn').textContent=correctionMode?'좌표 보정 종료':'좌표 보정 시작';
+      document.getElementById('correctionModeBtn').textContent='수정 끝내기';document.getElementById('correctionModeBtn').hidden=!correctionMode;
       document.getElementById('correctionCount').textContent=`수정된 마커 ${count}개`;
       document.getElementById('undoCorrectionBtn').disabled=!correctionHistory.length;
       ['resetCorrectionBtn','exportCorrectionBtn'].forEach(id=>document.getElementById(id).disabled=!count);
@@ -1285,11 +1286,21 @@ html{word-break:keep-all;overflow-wrap:break-word}
     }
     editUnlockBtn.addEventListener('click',unlockEditTools);editPassword.addEventListener('keydown',e=>{if(e.key==='Enter')unlockEditTools()});
     function fitEditToolsViewport(){if(!editToolsStack.classList.contains('open')){editToolsStack.style.removeProperty('max-height');return}const viewportHeight=window.visualViewport?.height||window.innerHeight,top=editToolsStack.getBoundingClientRect().top;editToolsStack.style.maxHeight=Math.max(120,viewportHeight-top-8)+'px'}
-    editToolsLauncher.addEventListener('click',()=>{const open=editToolsStack.classList.toggle('open');editToolsLauncher.setAttribute('aria-expanded',String(open));editToolsLauncher.setAttribute('aria-label',open?'편집 도구 닫기':'편집 도구 열기');fitEditToolsViewport();if(open&&!editPassword.disabled)setTimeout(()=>editPassword.focus(),0)});
+    editToolsLauncher.addEventListener('click',()=>{const open=editToolsStack.classList.toggle('open');editToolsLauncher.setAttribute('aria-expanded',String(open));editToolsLauncher.setAttribute('aria-label',open?'편집 도구 닫기':'편집 도구 열기');fitEditToolsViewport();if(open&&!editPassword.disabled)setTimeout(()=>editPassword.focus(),0);syncCorrectionModeWithPanels()});
     ['touchmove','wheel'].forEach(type=>editToolsStack.addEventListener(type,e=>e.stopPropagation(),{passive:true}));window.addEventListener('resize',fitEditToolsViewport);window.visualViewport?.addEventListener('resize',fitEditToolsViewport);
-    editToolsToggleButton.addEventListener('click',e=>{const open=editToolsPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))});
-    document.getElementById('correctionToggle').addEventListener('click',e=>{const open=correctionPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))});
-    document.getElementById('correctionModeBtn').addEventListener('click',()=>{if(correctionMode){markers.forEach(marker=>{if(marker.finishDrag)marker.finishDrag()});if(!persistCorrections()){updateCorrectionUI();document.getElementById('coordinateError').textContent='좌표 저장 실패: CSV로 내보내 주세요.';return}}correctionMode=!correctionMode;correctionPanel.classList.add('open');renderMap();updateCorrectionUI()});
+    editToolsToggleButton.addEventListener('click',e=>{const open=editToolsPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open));syncCorrectionModeWithPanels()});
+    document.getElementById('correctionToggle').addEventListener('click',e=>{const open=correctionPanel.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open));syncCorrectionModeWithPanels()});
+    // 수정 상태: 「좌표 보정 도구」가 열려 있는 동안만 켜짐 (시작 버튼 없음)
+    function setCorrectionMode(on){
+      if(on===correctionMode)return true;
+      if(!on){markers.forEach(marker=>{if(marker.finishDrag)marker.finishDrag()});if(!persistCorrections()){updateCorrectionUI();document.getElementById('coordinateError').textContent='좌표 저장 실패: CSV로 내보내 주세요.';return false}}
+      correctionMode=on;renderMap();updateCorrectionUI();return true;
+    }
+    function syncCorrectionModeWithPanels(){
+      const unlocked=!correctionToggleButton.disabled;
+      setCorrectionMode(unlocked&&editToolsStack.classList.contains('open')&&editToolsPanel.classList.contains('open')&&correctionPanel.classList.contains('open'));
+    }
+    document.getElementById('correctionModeBtn').addEventListener('click',()=>{if(!setCorrectionMode(false))return;correctionPanel.classList.remove('open');document.getElementById('correctionToggle').setAttribute('aria-expanded','false')});
     document.getElementById('undoCorrectionBtn').addEventListener('click',undoLastCorrection);
     document.getElementById('resetCorrectionBtn').addEventListener('click',resetAllCorrections);
     document.getElementById('exportCorrectionBtn').addEventListener('click',exportCorrections);
